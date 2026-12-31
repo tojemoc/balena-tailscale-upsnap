@@ -5,7 +5,7 @@
   "packageRules": [
     {
       "matchPackageNames": [
-        "tailscale/tailscale"
+        "cloudflare/mesh"
       ],
       "matchBaseBranches": [
         "main"
