@@ -62,11 +62,11 @@ Add these routes to the physical routers:
 | Site B | `192.168.1.0/24` | `192.168.18.18` |
 | Site B | `192.168.2.0/24` | `192.168.18.18` |
 
-With `SRCNAT_ENABLED=true`, the destination LAN sees forwarded traffic as
-coming from the other site's Mesh node LAN address. Replies return to that
-node without adding routes for Cloudflare's `100.96.0.0/12` range. This is the
-default and keeps the router changes above sufficient. Source NAT hides the
-original Mesh source address from LAN hosts.
+With `SRCNAT_ENABLED=true`, forwarded traffic appears to come from the
+receiving site's Mesh node LAN address (the receiving node's local interface
+address). Replies return to that node without adding routes for Cloudflare's
+`100.96.0.0/12` range. This is the default and keeps the router changes above
+sufficient. Source NAT hides the original Mesh source address from LAN hosts.
 
 To preserve the source Mesh address seen by a LAN host, set
 `SRCNAT_ENABLED=false` in both Balena deployments and add a route for
@@ -141,10 +141,11 @@ Cloudflare node and `MESH_NODE_TOKEN`, then deploy the new release. Do not
 leave the old Tailscale subnet router and the new Mesh subnet router active
 at the same time unless you have an isolated test design.
 
-If the checks fail, use Balena's release history to redeploy that device's
-previous release. This restores the prior Tailscale service and UpSnap
-configuration. Keep the Mesh volume and token if retrying; deleting the volume
-removes the saved node registration.
+If cross-site checks fail after both sites migrate, use Balena's release
+history to redeploy the previous release on both sites. Then verify that the
+restored Tailscale subnet routes work at each site. This restores the prior
+Tailscale service and UpSnap configuration. Keep the Mesh volume and token if
+retrying; deleting the volume removes the saved node registration.
 
 ## Compatibility and test limits
 
