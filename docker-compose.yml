@@ -1,31 +1,24 @@
 version: "2.1"
 
 volumes:
-  state: {}
+  mesh-state: {}
   usdata: {}
 
 services:
-  tailscale:
-    build:
-      context: .
-      dockerfile: Dockerfile
+  cloudflare-mesh:
+    image: cloudflare/mesh:2026.7.0-arm64
     network_mode: host
-    restart: on-failure
-    privileged: true
+    restart: unless-stopped
+    environment:
+      MESH_NODE_TOKEN: ${MESH_NODE_TOKEN}
+      SRCNAT_ENABLED: "true"
     devices:
-      - /dev/net/tun
+      - /dev/net/tun:/dev/net/tun
     volumes:
-      - state:/var/lib/tailscale   # or `state:/var/lib/tailscale` on the home compose
-    labels:
-      - io.balena.features.kernel-modules=1
-      - io.balena.features.procfs=1
+      - mesh-state:/var/lib/cloudflare-warp
     cap_add:
-      - net_admin
-      - net_raw
-      - sys_module
-    tmpfs:
-      - /tmp
-      - /var/run/
+      - NET_ADMIN
+      - NET_RAW
   upsnap:
     container_name: upsnap
     image: seriousm4x/upsnap:5
